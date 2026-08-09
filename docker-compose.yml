@@ -1,0 +1,60 @@
+services:
+  nginx:
+    build:
+      context: ./nginx
+    container_name: nginx
+    restart: always
+    ports:
+      - "8080:80"
+    networks:
+      - fullcycle-network
+    depends_on:
+      app:
+        condition: service_started
+
+  app:
+    build:
+      context: ./node
+    container_name: app
+    restart: always
+    working_dir: /usr/src/app
+    volumes:
+      - ./node:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: nodedb
+      PORT: 3000
+    networks:
+      - fullcycle-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    container_name: db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: nodedb
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - fullcycle-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+networks:
+  fullcycle-network:
+    driver: bridge
+
+volumes:
+  mysql-data:

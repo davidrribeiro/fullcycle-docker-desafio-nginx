@@ -1,0 +1,12 @@
+{
+  "name": "desafio-nginx-node",
+  "version": "1.0.0",
+  "description": "Desafio Full Cycle - Nginx como proxy reverso para uma aplicacao Node.js com MySQL",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}
